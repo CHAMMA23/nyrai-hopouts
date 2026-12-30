@@ -1,0 +1,34 @@
+<html>
+	<head>
+		<meta charset="UTF-8">
+        <script>
+            let color = new URLSearchParams(location.search).get('color');
+            const vehicle = new URLSearchParams(location.search).get('kind') === 'vehicle';
+            color = /^[a-f0-9]{6}$/i.test(color || '') ? '#' + color : '#FF0000';
+            const applyColor = () => {
+                const border = document.getElementById('icon-border');
+                const circle = document.getElementById('icon-circle');
+                if (border && circle) {
+                    border.style.borderColor = color;
+                    circle.style.backgroundColor = color;
+                    circle.style.display = vehicle ? 'none' : 'block';
+                    const car = document.getElementById('icon-vehicle');
+                    if (car) { car.style.display = vehicle ? 'block' : 'none'; car.style.color = color; }
+                }
+            };
+            window.addEventListener('DOMContentLoaded', applyColor);
+            window.addEventListener("message", (event) => {
+                if (event.data.type === "setIconColor") {
+                    if (/^#[a-f0-9]{6}$/i.test(event.data.color || '')) color = event.data.color;
+                    applyColor();
+                }
+            });
+        </script>
+	</head>
+	<body style="background: transparent !important; overflow: hidden; margin: 0; width: 100vw; height: 100vh; display: grid; place-items: center;" >
+        <div id="icon-border" style="width: 1rem; height: 1rem; border: solid; border-color: #FF0000; transform: rotate(45deg); display: flex; justify-content: center; align-items: center; border-width: 0.25rem;">
+            <div id="icon-circle" style="width: 0.25rem; height: 0.25rem; background-color: #FF0000; border-radius: 100%;"></div>
+            <svg id="icon-vehicle" viewBox="0 0 24 24" style="display:none;width:16px;height:16px;transform:rotate(-45deg);fill:currentColor"><path d="M5 5h14l2 7v7h-3v-2H6v2H3v-7zm2 2-1.5 5h13L17 7zM6 13a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm12 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
+        </div>
+	</body>
+</html>
