@@ -52,6 +52,9 @@ function HandleSmokeGrenadesThrowing(active)
             object = object ~= 0 and DoesEntityExist(object) and object or nil,
             coords = coords,
         }
+        -- The server never sent 'hopouts:smokeLaunched', so smokes were never created.
+        -- Our own projectile was found: that is the launch.
+        active.smokeLaunch = active.smokeLaunch or true
         active.nativeSmokeSearch = nil
     elseif active.nativeSmokeSearch and now - active.nativeSmokeSearch > 4500 then
         if active.smokeLaunch then
@@ -88,7 +91,7 @@ function HandleSmokeGrenades(active)
                     ) < 0.2 and GetEntityHeightAboveGround(smoke.object) < 0.3)
             )
         then
-            TriggerServerEvent('hopouts:server:createSmoke', smoke.coords, active.smokeLaunch)
+            TriggerServerEvent('hopouts:server:createSmoke', smoke.coords)
             if exists then
                 DeleteEntity(smoke.object)
             end

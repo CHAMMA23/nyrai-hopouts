@@ -243,6 +243,7 @@ local function showHopoutsScoreboard(game)
         local players = {}
         for playerSrc, playerData in pairs(teamData.players) do
             local playerScoreboardData = scoreboardData.players[playerSrc]
+                or scoreboardData.players[tostring(playerSrc)]
             if playerScoreboardData then
                 table.insert(players, {
                     id = playerData.userId,
@@ -250,8 +251,8 @@ local function showHopoutsScoreboard(game)
                     isTalking = playerData.isTalking == true,
                     disconnected = playerData.disconnected == true,
                     username = playerData.name,
-                    deaths = playerData.totalDeaths,
-                    kills = playerData.totalKills,
+                    deaths = playerScoreboardData.deaths or playerData.totalDeaths,
+                    kills = playerScoreboardData.kills or playerData.totalKills,
                     ping = playerScoreboardData.ping,
                     avatar = playerData.avatar,
                     damage = playerScoreboardData.damage,
@@ -261,6 +262,10 @@ local function showHopoutsScoreboard(game)
                 })
             end
 
+            local serverScore = type(scoreboardData.scores) == 'table' and scoreboardData.scores[teamName]
+            if serverScore then
+                teamData.roundsWon = serverScore
+            end
             teams[string.lower(teamName)] = {
                 players = players,
                 score = teamData.roundsWon or 0,

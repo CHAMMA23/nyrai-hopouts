@@ -96,10 +96,13 @@ local function switchToScoreboardCamera(game)
     local teams = {}
 
     for teamName, teamInitData in pairs(game.scoreboardInitData) do
+        -- Accept 'red'/'Red' style keys; the client teams are keyed 'Red'/'Blue'.
         local teamData = CurrentGame.teams[teamName]
+            or CurrentGame.teams[teamName:sub(1, 1):upper() .. teamName:sub(2):lower()]
         if teamData then
             local players = {}
-            for playerSrc, playerInitData in pairs(teamInitData.players) do
+            for key, playerInitData in pairs(teamInitData.players or {}) do
+                local playerSrc = tonumber(playerInitData.source) or tonumber(key)
                 local playerData = teamData.players[playerSrc]
                 if playerData then
                     table.insert(players, {
@@ -109,19 +112,19 @@ local function switchToScoreboardCamera(game)
                         isMuted = playerData.isMuted == true,
                         disconnected = playerData.disconnected == true,
                         username = playerData.name,
-                        deaths = playerData.totalDeaths,
-                        kills = playerData.totalKills,
-                        ping = playerInitData.ping,
+                        deaths = playerInitData.deaths or playerData.totalDeaths,
+                        kills = playerInitData.kills or playerData.totalKills,
+                        ping = playerInitData.ping or 0,
                         avatar = playerData.avatar,
-                        damage = playerInitData.damage,
-                        headshotPercent = playerInitData.headshotPercent,
+                        damage = playerInitData.damage or 0,
+                        headshotPercent = playerInitData.headshotPercent or 0,
                         callingCard = playerData.callingCard,
                         rank = playerData.rank,
                     })
                 end
             end
 
-            teams[string.lower(teamName)] = {
+            teams[string.lower(teamData.name)] = {
                 players = players,
                 score = teamInitData.score,
             }

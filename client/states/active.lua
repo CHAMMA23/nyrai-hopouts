@@ -69,6 +69,15 @@ end
 ---@param game HopOutClientState
 local function switchToActiveState(game)
     SwitchGameToState(game, 'ACTIVE')
+    if not game.matchFrozen then
+        FreezeEntityPosition(cache.ped, false)
+        SetPlayerControl(cache.playerId, true, 0)
+    end
+    for name, ammo in pairs(game.roundLoadout or {}) do
+        if not HasPedGotWeapon(cache.ped, joaat(name), false) then
+            GiveWeaponToPed(cache.ped, joaat(name), ammo, false, false)
+        end
+    end
     ui:setCombatReportVisible(false)
     exports.gamechat:setChatInputDisabled(false)
     exports.gamechat:restoreChatState()
