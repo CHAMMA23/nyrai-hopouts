@@ -164,12 +164,27 @@ local function stopGame(game, rematch)
         game.backgroundColourBlip = nil
     end
 
-    FreezeEntityPosition(cache.ped, false)
+    -- Players killed in the last round must not reach the lobby dead: revive in place
+    -- before any teleport (teleporting a dead ped can hang), then heal.
+    local ped = PlayerPedId()
+    if IsEntityDead(ped) or IsPedFatallyInjured(ped) or GetEntityHealth(ped) <= 100 then
+        local pos = GetEntityCoords(ped)
+        NetworkResurrectLocalPlayer(pos.x, pos.y, pos.z, GetEntityHeading(ped), 0, false)
+        ped = PlayerPedId()
+    end
+    ClearPedTasksImmediately(ped)
+    ClearPedBloodDamage(ped)
+    ResetPedVisibleDamage(ped)
+    SetEntityHealth(ped, GetEntityMaxHealth(ped))
+    SetPedArmour(ped, 100)
+    SetEntityVisible(ped, true, false)
+
+    FreezeEntityPosition(ped, false)
     SetPlayerControl(cache.playerId, true, 0)
     if rematch then
         DoScreenFadeOut(0)
     else
-        TriggerEvent('core:client:teleportToSpawn')
+        TriggerEvent('core:client:teleportToSpawn', true)
     end
     LocalPlayer.state.criticalHits = true
     LocalPlayer.state.useNativeHeadDamage = false
