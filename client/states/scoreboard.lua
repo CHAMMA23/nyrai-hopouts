@@ -95,10 +95,15 @@ local function switchToScoreboardCamera(game)
 
     local teams = {}
 
-    for teamName, teamInitData in pairs(game.scoreboardInitData) do
+    -- The server wraps the team map as initData.teams; accept both shapes.
+    local teamsInitData = type(game.scoreboardInitData.teams) == 'table' and game.scoreboardInitData.teams
+        or game.scoreboardInitData
+    for teamName, teamInitData in pairs(teamsInitData) do
         -- Accept 'red'/'Red' style keys; the client teams are keyed 'Red'/'Blue'.
-        local teamData = CurrentGame.teams[teamName]
+        local teamData = type(teamName) == 'string' and type(teamInitData) == 'table' and (
+            CurrentGame.teams[teamName]
             or CurrentGame.teams[teamName:sub(1, 1):upper() .. teamName:sub(2):lower()]
+        )
         if teamData then
             local players = {}
             for key, playerInitData in pairs(teamInitData.players or {}) do
